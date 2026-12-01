@@ -3,7 +3,7 @@
 Watch and control your Windows PC from your phone's browser, **only through [Tailscale](https://tailscale.com)**.
 Made for keeping an eye on an AI agent while it works (View only), and taking over when it needs you (Take control).
 
-- Live screen of any monitor, with the mouse pointer drawn in.
+- Live screen of any monitor, with the mouse pointer drawn in, and a full-screen mode.
 - **View only** by default: nothing you touch reaches the PC.
 - **Take control**: the screen becomes a touchpad, plus Esc, Ctrl+C, Alt+Tab, Enter, Win+D, typing, arrows, media
   and volume keys, and your own quick-action buttons.
@@ -95,6 +95,8 @@ Press **Ctrl+C** in the "PC Remote" window, or close it.
 ## On the phone
 
 - **Live screen**: pick a monitor at the top when there are several. Frames pause while the phone's screen is off.
+- **⛶ Full screen**: the PC's screen fills the phone (sideways and without browser bars where the phone allows it;
+  iPhone keeps Safari's bars). View only / Control and ✕ float on top; the phone's back gesture leaves it too.
 - **👁 View only** (the default each time): only watching. Pinch to zoom.
 - **✋ Take control**: drag to move the mouse, tap to click, two fingers to scroll or right-click. The key and
   media buttons, the text field and the quick actions work only in this mode.

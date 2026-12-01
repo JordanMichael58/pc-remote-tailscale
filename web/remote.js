@@ -135,6 +135,7 @@ function setControl(on) {
   control = on;
   document.body.classList.toggle('control', on);
   $('controls').disabled = !on;
+  $('full-mode').textContent = on ? '✋ Control' : '👁 View only';
   document.querySelectorAll('[data-mode]').forEach(b => {
     const mine = (b.dataset.mode === 'control') === on;
     b.classList.toggle('on', mine);
@@ -156,6 +157,22 @@ document.addEventListener('click', e => {
   }
 });
 
+// --- full screen: the PC's screen fills the phone; the mode toggle and ✕ float on top ---
+function setFull(on) {
+  document.body.classList.toggle('full', on);
+  $('full').textContent = on ? '✕' : '⛶';
+  $('full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  const page = document.documentElement;
+  if (on && page.requestFullscreen) { // hides the browser's bars and turns sideways where the phone allows it (not iPhone)
+    page.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  } else if (!on && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+$('full').addEventListener('click', () => { buzz(); setFull(!document.body.classList.contains('full')); });
+$('full-mode').addEventListener('click', () => { buzz(); setControl(!control); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); }); // back gesture
+
 // --- the screen as a touchpad (Take control only) ---
 const speed = () => { // drag across the picture ≈ across the monitor
   const m = state?.monitors[monitor], w = $('screen').clientWidth;
@@ -167,7 +184,7 @@ const pts = new Map();
 let gesture = null;
 
 pad.addEventListener('pointerdown', e => {
-  if (!control) return;
+  if (!control || e.target.closest('.screen-tools')) return; // the buttons on the screen are not the touchpad
   pad.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (!gesture) gesture = { t: performance.now(), moved: 0, max: 0, scroll: 0 };

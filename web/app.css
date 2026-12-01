@@ -75,6 +75,27 @@ h1 { font-weight: 800; letter-spacing: -.01em; margin: 0; }
 .control .screen-box { touch-action: none; border-color: rgba(106,168,255,.6); box-shadow: 0 0 0 2px rgba(106,168,255,.25); }
 body:not(.control) .screen-hint { display: none; }
 
+/* buttons on the screen, and full screen: only the PC's screen, as big as the phone allows */
+.screen-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; z-index: 2; }
+.tool {
+  min-width: 42px; height: 42px; padding: 0 10px; border-radius: 12px; background: rgba(11,12,18,.62);
+  border: 1px solid var(--line); font-size: 18px; font-weight: 800; backdrop-filter: blur(8px);
+}
+.tool.mode { font-size: 14px; }
+body:not(.full) .tool.mode { display: none; }
+.control .tool.mode { background: rgba(106,168,255,.4); }
+.full { overflow: hidden; }
+.full .screen-box {
+  position: fixed; inset: 0; z-index: 20; border: 0; border-radius: 0; box-shadow: none;
+  display: grid; place-items: center; background: #000;
+}
+.full .screen-box img { width: 100%; height: 100%; object-fit: contain; }
+.full .screen-tools { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+.full .screen-hint {
+  bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 20px);
+}
+
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 fieldset:disabled { opacity: .38; }
 .locked { margin: 0; color: var(--dim); font-size: 13px; text-align: center; }
