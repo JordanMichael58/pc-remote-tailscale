@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c12">
+  <title>PC Remote</title>
+  <link rel="icon" href="/web/icon.png">
+  <link rel="apple-touch-icon" href="/web/icon.png">
+  <link rel="stylesheet" href="/web/app.css">
+  <script type="module" src="/web/remote.js"></script>
+</head>
+<body>
+  <section id="pair" class="pair" hidden>
+    <h1>PC Remote</h1>
+    <p>Scan the QR code in the PC Remote window on the PC with this phone's camera.</p>
+    <p id="pair-msg" class="msg" role="alert"></p>
+  </section>
+
+  <main id="app" hidden>
+    <header class="head">
+      <span class="brand">PC Remote</span>
+      <span id="cpu" class="chip">CPU –</span>
+      <span id="ram" class="chip">RAM –</span>
+      <span id="status" class="status">Connecting …</span>
+    </header>
+
+    <div class="seg" role="radiogroup" aria-label="Mode">
+      <button data-mode="view" class="on" role="radio" aria-checked="true">👁 View only</button>
+      <button data-mode="control" role="radio" aria-checked="false">✋ Take control</button>
+    </div>
+    <div id="monitors" class="seg" hidden></div>
+
+    <div id="screen-box" class="screen-box">
+      <img id="screen" alt="The PC's screen, live">
+      <div class="screen-hint">Drag: move the mouse · Tap: click · Two fingers: drag to scroll, tap to right-click</div>
+    </div>
+
+    <p class="locked">View only: nothing you touch reaches the PC. Switch to Take control to use the buttons.</p>
+    <fieldset id="controls" disabled>
+      <div class="row five shortcuts">
+        <button class="pill" data-key="esc">Esc</button>
+        <button class="pill" data-key="ctrl+c">Ctrl+C</button>
+        <button class="pill" data-key="alt+tab">Alt+Tab</button>
+        <button class="pill" data-key="enter">Enter</button>
+        <button class="pill" data-key="win+d">Win+D</button>
+      </div>
+      <input id="kbd" class="kbd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+             placeholder="Type here: the text goes to the PC" enterkeyhint="send" aria-label="Text for the PC">
+      <div class="row six">
+        <button class="pill" data-key="left" aria-label="Left">←</button>
+        <button class="pill" data-key="up" aria-label="Up">↑</button>
+        <button class="pill" data-key="down" aria-label="Down">↓</button>
+        <button class="pill" data-key="right" aria-label="Right">→</button>
+        <button class="pill" data-key="tab" aria-label="Tab">⇥</button>
+        <button class="pill" data-key="backspace" aria-label="Backspace">⌫</button>
+      </div>
+      <div class="row six">
+        <button class="pill" data-key="prev" aria-label="Previous track">⏮</button>
+        <button class="pill" data-key="playpause" aria-label="Play or pause">⏯</button>
+        <button class="pill" data-key="next" aria-label="Next track">⏭</button>
+        <button class="pill" data-key="voldown" aria-label="Volume down">🔉</button>
+        <button class="pill" data-key="mute" aria-label="Mute">🔇</button>
+        <button class="pill" data-key="volup" aria-label="Volume up">🔊</button>
+      </div>
+      <h2 class="label">Quick actions</h2>
+      <div id="actions" class="actions"></div>
+    </fieldset>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>
