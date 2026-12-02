@@ -229,5 +229,58 @@ kbd.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); flush(); key('enter'); }
 });
 
+// --- the PC's sound on this phone (🔊): one long answer of small 16-bit pieces, played through Web Audio about
+// 150 ms behind the PC. Works in View only too: listening sends nothing to the PC.
+let sound = null; // { stop: AbortController, ctx: AudioContext, at: when the next piece plays }
+function stopSound() {
+  if (!sound) return;
+  const s = sound;
+  sound = null;
+  s.stop.abort();
+  s.ctx.close().catch(() => {});
+  $('sound-btn').setAttribute('aria-pressed', 'false');
+}
+function playPiece(s, rate, pcm) {
+  const now = s.ctx.currentTime;
+  if (s.at > now + 0.6) return; // too far behind the PC: skip ahead by dropping this piece
+  if (s.at < now + 0.03) s.at = now + 0.15; // (re)start a little ahead, so the next piece arrives in time
+  const buf = s.ctx.createBuffer(1, pcm.length, rate), ch = buf.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  const src = s.ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(s.ctx.destination);
+  src.start(s.at);
+  s.at += buf.duration;
+}
+$('sound-btn').addEventListener('click', async () => {
+  buzz();
+  if (sound) return stopSound();
+  const s = sound = { stop: new AbortController(), ctx: new AudioContext(), at: 0 }; // made in the tap: phones need one
+  $('sound-btn').setAttribute('aria-pressed', 'true');
+  try {
+    const r = await fetch('/api/audio', { cache: 'no-store', signal: s.stop.signal });
+    if (r.status === 403) { stopSound(); return showPair(UNPAIRED); }
+    if (!r.ok || !r.body) throw new Error(r.status);
+    const reader = r.body.getReader();
+    let buf = new Uint8Array(0);
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const joined = new Uint8Array(buf.length + value.length);
+      joined.set(buf);
+      joined.set(value, buf.length);
+      buf = joined;
+      while (buf.length >= 8) {
+        const v = new DataView(buf.buffer, buf.byteOffset), n = v.getUint32(0, true), rate = v.getUint32(4, true);
+        if (buf.length < 8 + n) break;
+        if (n && sound === s) playPiece(s, rate, new Int16Array(buf.slice(8, 8 + n).buffer));
+        buf = buf.slice(8 + n);
+      }
+    }
+  } catch { /* stopped here, or the connection dropped */ }
+  if (sound === s) { stopSound(); toast('PC sound stopped'); }
+});
+window.addEventListener('pagehide', stopSound);
+
 setControl(false);
 start();

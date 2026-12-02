@@ -1,9 +1,12 @@
 """The HTTP server: the dashboard on 127.0.0.1, the phone remote through the VPN only, the API and the screen frames."""
 import json
 import logging
+import queue
 import socketserver
+import struct
 import sys
 import threading
+import time
 from functools import partial
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import auth
 from .api import BAD, ApiError
+from .audio import Loopback
 
 log = logging.getLogger(__name__)
 
@@ -111,6 +115,34 @@ class Handler(BaseHTTPRequestHandler):
             log.exception("request %s failed", self.path)
             self._error(500, "Something went wrong")
 
+    def _audio(self) -> None:
+        """The PC's sound (audio.py) as one long answer: pieces of [length: uint32 LE][rate: uint32 LE][16-bit mono
+        PCM]. While nothing plays, an empty piece every second shows whether the phone is still there; a phone that
+        is unpaired meanwhile is cut off."""
+        loopback, ip, token = self.server.loopback, self.client_ip(), self._token()
+        q = loopback.listen()
+        self.close_connection = True
+        try:
+            self.send_response(200)
+            for k, v in (("Content-Type", "application/octet-stream"), ("Cache-Control", "no-store"),
+                         ("X-Content-Type-Options", "nosniff"), ("Cross-Origin-Resource-Policy", "same-origin")):
+                self.send_header(k, v)
+            self.end_headers()
+            checked = time.monotonic()
+            while not loopback.error:
+                try:
+                    rate, pcm = q.get(timeout=1)
+                except queue.Empty:
+                    rate, pcm = 0, b""
+                self.wfile.write(struct.pack("<II", len(pcm), rate) + pcm)
+                self.wfile.flush()
+                if time.monotonic() - checked > 2:
+                    checked = time.monotonic()
+                    if not (auth.is_local(ip) or self.server.api.pairing.valid(token)):
+                        return
+        finally:
+            loopback.leave(q)
+
     # --- requests ---
     def _gate(self) -> bool:
         """The source-IP gate on every request: this PC (the dashboard) or a phone through Tailscale, else 403. Then
@@ -133,6 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/pairing": ("local", lambda: self._json(200, api.pairing_info())),
             "/api/state": ("token", lambda: self._json(200, api.state())),
             "/api/frame": ("token", lambda: self._send(200, api.frame(query), "image/jpeg", [("Cache-Control", "no-store")])),
+            "/api/audio": ("token", self._audio),
         }
         if path in routes:
             who, fn = routes[path]
@@ -197,7 +230,7 @@ class Server(ThreadingHTTPServer):
 
 def make_server(api, *, root: Path, host: str = "127.0.0.1", port: int = 4970, handler=Handler) -> Server:
     srv = Server((host, port), handler)
-    srv.api, srv.root = api, Path(root)
+    srv.api, srv.root, srv.loopback = api, Path(root), Loopback()
     return srv
 
 
@@ -224,7 +257,7 @@ class VpnListener:
         except OSError as e:  # the adapter is not ready yet: the next check tries again
             log.warning("cannot listen on the phones' address %s: %s", ip, e)
             return
-        srv.api, srv.root = self.main.api, self.main.root
+        srv.api, srv.root, srv.loopback = self.main.api, self.main.root, self.main.loopback
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.ip, self.srv = ip, srv
         log.info("phones can reach PC Remote on http://%s:%s/remote", ip, srv.server_address[1])

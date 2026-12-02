@@ -7,6 +7,7 @@ Made for keeping an eye on an AI agent while it works (View only), and taking ov
 - **View only** by default: nothing you touch reaches the PC.
 - **Take control**: the screen becomes a touchpad, plus Esc, Ctrl+C, Alt+Tab, Enter, Win+D, typing, arrows, media
   and volume keys, and your own quick-action buttons.
+- **🔊 Sound**: hear the PC's sound on the phone (music, videos, an agent's beep).
 - CPU and RAM use at a glance.
 - Pair a phone by scanning a QR code: no passwords, no accounts, no typing.
 - One double-click on the Desktop starts it in a normal window; Ctrl+C or closing the window stops it.
@@ -98,6 +99,9 @@ Press **Ctrl+C** in the "PC Remote" window, or close it.
 - **⛶ Full screen**: the PC's screen fills the phone (sideways and without browser bars where the phone allows it;
   iPhone keeps Safari's bars). View only / Control and ✕ float on top; the phone's back gesture leaves it too.
 - **👁 View only** (the default each time): only watching. Pinch to zoom.
+- **🔊 Sound** (top of the page): tap to hear what the PC plays, about 150 ms behind; tap again to stop. It works in
+  View only too, since listening sends nothing to the PC. Mono, 24 kHz, about 48 KB/s while something plays and
+  almost nothing when the PC is quiet. The PC's own speakers keep playing; turn them down on the PC if you like.
 - **✋ Take control**: drag to move the mouse, tap to click, two fingers to scroll or right-click. The key and
   media buttons, the text field and the quick actions work only in this mode.
 
@@ -141,6 +145,7 @@ paired phone can do only what this file on the PC lists.
 | `pcremote/network.py` | The Tailscale network: the PC's address on it and who belongs to it. |
 | `pcremote/server.py` | The HTTP server and the listener that follows the Tailscale address. |
 | `pcremote/api.py` | Everything the dashboard and the phone can ask for, validated. |
+| `pcremote/audio.py` | The PC's sound: Windows' loopback of the default speakers (WASAPI), mono 16-bit, streamed to the phone. |
 | `pcremote/win.py` | Windows via ctypes: SendInput, screen capture (GDI + GDI+ JPEG), CPU/RAM, Tailscale. |
 | `web/` | The dashboard and the phone page (plain HTML, CSS and JavaScript). |
 | `data/paired.json` | Paired phones, as hashes of their tokens (not in git). |

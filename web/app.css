@@ -58,6 +58,8 @@ h1 { font-weight: 800; letter-spacing: -.01em; margin: 0; }
 #app { padding: 0 14px calc(24px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .head { display: flex; align-items: center; gap: 10px; padding: 14px 2px 0; flex-wrap: wrap; }
 .brand { font-size: 20px; font-weight: 900; margin-right: auto; }
+.sound-btn { border: 0; cursor: pointer; }
+.sound-btn[aria-pressed="true"] { background: rgba(106,168,255,.28); color: var(--text); }
 .chip { padding: 5px 10px; border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
 
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--card); border-radius: 14px; padding: 4px; gap: 4px; }
